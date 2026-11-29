@@ -4,15 +4,33 @@ import axios, {
   AxiosResponse,
 } from "axios";
 import { storage } from "../utils/storage";
-import { getActiveServer } from "../store/useServerStore";
+import {
+  getActiveServerUrl,
+  useServerStore,
+} from "../store/useServerStore";
+import { classifyNetworkError } from "../store/useNetworkStore";
 
 // BASE_URL is now dynamic — read from useServerStore at request time.
-// This export stays for components that only need the current value at render.
 export function getBaseUrl(): string {
-  return getActiveServer().url;
+  return getActiveServerUrl();
 }
 /** @deprecated use getBaseUrl() — kept for existing imports */
 export const BASE_URL: string = getBaseUrl();
+
+// Network error codes that indicate connectivity issues
+const NETWORK_ERROR_CODES = new Set([
+  "ERR_NETWORK",
+  "ECONNABORTED",
+  "ERR_BAD_RESPONSE",
+  "ECONNREFUSED",
+  "ENOTFOUND",
+  "ECONNRESET",
+  "ENETUNREACH",
+  "ERR_SSL_PROTOCOL_ERROR",
+  "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+  "CERT_HAS_EXPIRED",
+  "ERR_CERT_DATE_INVALID",
+]);
 
 const api: AxiosInstance = axios.create({
   timeout: 10000,
@@ -22,7 +40,11 @@ const api: AxiosInstance = axios.create({
 // ── Request interceptor: attach access token + cubiculo id ──────────────────
 api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   // Dynamically set baseURL so server toggling works without restarting the app
-  config.baseURL = getActiveServer().url;
+  config.baseURL = getActiveServerUrl();
+
+  // Apply configurable timeout from store
+  const store = useServerStore.getState();
+  config.timeout = store.timeout;
 
   const token = storage.getAccessToken();
   if (token && config.headers) {
@@ -42,7 +64,7 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   return config;
 });
 
-// ── Response interceptor: refresh token on 401 ──────────────────────────────
+// ── Response interceptor: refresh token on 401 + network error detection ────
 let isRefreshing = false;
 let failedQueue: {
   resolve: (value: unknown) => void;
@@ -75,23 +97,18 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    // Network error → only flag offline when there is truly no HTTP response
-    // AND the error code suggests connectivity (not SSL/TLS/DNS/timeout on a
-    // reachable server). Axios sets error.code for network-level failures:
-    //   ERR_NETWORK          → no route to host
-    //   ECONNABORTED         → timeout
-    //   ERR_BAD_RESPONSE     → bad TLS / parse error (server reachable)
-    // We only show the banner for ERR_NETWORK; everything else (timeout, TLS,
-    // DNS, 4xx, 5xx) still has a response or a specific code we skip.
-    if (!error.response && error.code === "ERR_NETWORK") {
+    // Network error detection — expanded to catch SSL, timeout, DNS, etc.
+    if (!error.response && error.code && NETWORK_ERROR_CODES.has(error.code)) {
+      const errorType = classifyNetworkError(error.code);
       try {
         // eslint-disable-next-line @typescript-eslint/no-var-requires
         const { useNetworkStore } = require("../store/useNetworkStore");
-        useNetworkStore.getState().setOffline(true, error.code);
+        useNetworkStore.getState().setOffline(true, error.code, errorType);
       } catch {
         /* ignore */
       }
     }
+
     // Any error that DID reach the server clears the offline flag
     if (error.response) {
       try {
@@ -126,7 +143,7 @@ api.interceptors.response.use(
       try {
         const refreshToken = storage.getRefreshToken();
         const { data } = await axios.post(
-          `${getActiveServer().url}/auth/refresh`,
+          `${getActiveServerUrl()}/auth/refresh`,
           { refresh_token: refreshToken },
         );
         storage.setAccessToken(data.access_token);

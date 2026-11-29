@@ -14,6 +14,7 @@ import Toast from "react-native-toast-message";
 import { useNavigation } from "@react-navigation/native";
 import type { AuthNavigationProp } from "../../navigation/types";
 import { useAuthStore } from "../../store/useAuthStore";
+import { useServerStore } from "../../store/useServerStore";
 import { extractApiErrorMessage } from "../../utils/apiError";
 
 export default function LoginScreen() {
@@ -23,6 +24,12 @@ export default function LoginScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const login = useAuthStore((s) => s.login);
+  const incrementTapCount = useServerStore((s) => s.incrementTapCount);
+
+  // Easter egg: tap logo 5 times to activate dev mode
+  const handleLogoTap = () => {
+    incrementTapCount();
+  };
 
   const handleLogin = async () => {
     if (!username.trim() || !password.trim()) {
@@ -55,14 +62,16 @@ export default function LoginScreen() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <View style={styles.card}>
-        {/* Branded header strip */}
-        <View style={styles.headerStrip}>
-          <View style={styles.headerIconWrap}>
-            <MaterialCommunityIcons name="domain" size={32} color="#fff" />
+        {/* Branded header strip — tap 5 times for dev mode */}
+        <TouchableOpacity onPress={handleLogoTap} activeOpacity={1}>
+          <View style={styles.headerStrip}>
+            <View style={styles.headerIconWrap}>
+              <MaterialCommunityIcons name="domain" size={32} color="#fff" />
+            </View>
+            <Text style={styles.headerAppName}>CubiculoApp</Text>
+            <Text style={styles.headerInst}>BUAP · Cubículo Estudiantil</Text>
           </View>
-          <Text style={styles.headerAppName}>CubiculoApp</Text>
-          <Text style={styles.headerInst}>BUAP · Cubículo Estudiantil</Text>
-        </View>
+        </TouchableOpacity>
 
         <Text style={styles.title}>Bienvenido de vuelta</Text>
         <Text style={styles.subtitle}>Inicia sesión para continuar</Text>

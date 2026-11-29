@@ -441,3 +441,21 @@ POST   /cash-register/open  → apertura de caja (admin)
 POST   /cash-register/close → cierre de caja (admin)
 GET    /cash-register       → estado actual (admin)
 ```
+
+---
+
+## 8. Documentación Adicional
+
+| Documento | Descripción |
+|-----------|-------------|
+| [docs/SETUP.md](docs/SETUP.md) | Instalación y configuración del entorno |
+| [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) | Variables de entorno completas |
+| [docs/BUILD.md](docs/BUILD.md) | Generación de APKs y AAB |
+| [docs/LOCAL_DEV.md](docs/LOCAL_DEV.md) | Backend local, flavors, entornos de desarrollo |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Deploy a producción |
+| [docs/API.md](docs/API.md) | Documentación detallada de la API |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Guía de desarrollo |
+| [docs/MIGRATIONS.md](docs/MIGRATIONS.md) | Gestión de migraciones |
+| [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | Errores comunes y soluciones |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Cómo contribuir |
+| [REVIEW.md](REVIEW.md) | Revisión técnica y bugs conocidos |

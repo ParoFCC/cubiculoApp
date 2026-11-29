@@ -80,13 +80,20 @@ android {
     compileSdk rootProject.ext.compileSdkVersion
 
     namespace "com.cubiculoapp"
+
     defaultConfig {
         applicationId "com.cubiculoapp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
+
+        // BuildConfig fields for environment configuration
+        buildConfigField "String", "FORCED_SERVER_URL", '""'
+        buildConfigField "boolean", "DEV_MODE_ENABLED", "true"
+        buildConfigField "int", "DEFAULT_TIMEOUT", "10000"
     }
+
     splits {
         abi {
             reset()
@@ -95,6 +102,7 @@ android {
             include "armeabi-v7a", "arm64-v8a"
         }
     }
+
     signingConfigs {
         debug {
             storeFile file('debug.keystore')
@@ -103,6 +111,7 @@ android {
             keyPassword 'android'
         }
     }
+
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
@@ -115,6 +124,32 @@ android {
             minifyEnabled enableProguardInReleaseBuilds
             shrinkResources enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+        }
+    }
+
+    flavorDimensions "environment"
+
+    productFlavors {
+        prod {
+            dimension "environment"
+            applicationId "com.cubiculoapp"
+            buildConfigField "String", "FORCED_SERVER_URL", '""'
+            buildConfigField "boolean", "DEV_MODE_ENABLED", "false"
+            buildConfigField "int", "DEFAULT_TIMEOUT", "10000"
+        }
+        dev {
+            dimension "environment"
+            applicationId "com.cubiculoapp.dev"
+            buildConfigField "String", "FORCED_SERVER_URL", '""'
+            buildConfigField "boolean", "DEV_MODE_ENABLED", "true"
+            buildConfigField "int", "DEFAULT_TIMEOUT", "15000"
+        }
+        local {
+            dimension "environment"
+            applicationId "com.cubiculoapp.local"
+            buildConfigField "String", "FORCED_SERVER_URL", '"http://192.168.1.100:8000"'
+            buildConfigField "boolean", "DEV_MODE_ENABLED", "true"
+            buildConfigField "int", "DEFAULT_TIMEOUT", "20000"
         }
     }
 }

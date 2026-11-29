@@ -6,6 +6,7 @@
     "allowJs": true,
     "jsx": "react-native",
     "strict": true,
+    "esModuleInterop": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noImplicitReturns": true,

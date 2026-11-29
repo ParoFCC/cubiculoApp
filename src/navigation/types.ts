@@ -56,6 +56,7 @@ export type AdminHomeStackParamList = {
   UsersAdmin: undefined;
   CubiculosAdmin: undefined;
   Receipt: ReceiptParams;
+  DevelopmentOptions: undefined;
 };
 
 export type AdminHomeNavigationProp =

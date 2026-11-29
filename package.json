@@ -12,11 +12,18 @@
     "apk": "cd android && ./gradlew assembleRelease",
     "apk:clean": "cd android && ./gradlew clean",
     "android:dev": "react-native run-android --no-packager",
-    "apk:bundle": "cd android && ./gradlew bundleRelease"
+    "apk:bundle": "cd android && ./gradlew bundleRelease",
+    "apk:prod": "cd android && ./gradlew assembleProdRelease",
+    "apk:dev": "cd android && ./gradlew assembleDevRelease",
+    "apk:local": "cd android && ./gradlew assembleLocalRelease",
+    "apk:dev:install": "cd android && ./gradlew installDevDebug",
+    "apk:local:install": "cd android && ./gradlew installLocalDebug"
   },
   "dependencies": {
+    "@react-native-clipboard/clipboard": "^1.14.3",
     "@react-native-ml-kit/text-recognition": "^2.0.0",
     "@react-native/metro-config": "0.74.83",
+    "@react-native-community/slider": "^4.5.2",
     "@react-navigation/bottom-tabs": "^6.6.1",
     "@react-navigation/native": "^6.1.18",
     "@react-navigation/native-stack": "^6.11.0",
@@ -25,6 +32,7 @@
     "react": "18.3.1",
     "react-hook-form": "^7.51.5",
     "react-native": "0.74.1",
+    "react-native-config": "^1.5.1",
     "react-native-document-picker": "^9.3.1",
     "react-native-image-picker": "^8.2.1",
     "react-native-mmkv": "^2.12.2",

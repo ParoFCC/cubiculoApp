@@ -40,6 +40,10 @@ import AttendanceHistoryScreen from "../screens/admin/attendance/AttendanceHisto
 
 // Admin — QR Codes
 import QrCodesScreen from "../screens/admin/qrcodes/QrCodesScreen";
+
+// Admin — Development Options (Easter egg: tap logo 5 times)
+import DevelopmentOptionsScreen from "../screens/admin/DevelopmentOptionsScreen";
+
 import type {
   AdminHomeStackParamList,
   AdminAttendanceStackParamList,
@@ -91,14 +95,6 @@ function HeaderCluster({ children }: { children?: React.ReactNode }) {
     <View style={styles.headerCluster}>
       {children}
       <HeaderActions />
-    </View>
-  );
-}
-
-function AdminBadge() {
-  return (
-    <View style={styles.adminBadge}>
-      <Text style={styles.adminBadgeText}>ADMIN</Text>
     </View>
   );
 }
@@ -237,6 +233,11 @@ function HomeStack() {
         name="Receipt"
         component={ReceiptScreen}
         options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="DevelopmentOptions"
+        component={DevelopmentOptionsScreen}
+        options={{ title: "Opciones de Desarrollo" }}
       />
     </Stack.Navigator>
   );

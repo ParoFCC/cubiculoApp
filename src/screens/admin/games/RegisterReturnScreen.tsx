@@ -9,7 +9,6 @@ import {
   RefreshControl,
   Modal,
   TextInput,
-  ScrollView,
 } from "react-native";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import Toast from "react-native-toast-message";
